@@ -42,17 +42,17 @@ async function refresh(manual=false){
   finally{busy=false}
 }
 async function save(next){
-  if(busy)throw Error('正在同步，请稍后再保存。')
+  if(busy){alert('正在同步，请稍后再保存。');throw Error('busy')}
   busy=true
   statusText('保存中…')
   try{
     version=await storeHouse(next,version)
     D=next
     statusText('已同步 ↻')
-  }catch(e){statusText('重试同步');throw e}
+  }catch(e){statusText('重试同步');alert('未能完成操作。'+e.message);throw e}
   finally{busy=false}
 }
-window.onunhandledrejection=e=>alert('未能完成操作。'+e.reason.message)
+window.onunhandledrejection=e=>{console.error(e.reason);e.preventDefault()}
 document.addEventListener('visibilitychange',()=>refresh())
 setInterval(()=>refresh(),60000)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
